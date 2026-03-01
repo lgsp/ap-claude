@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP2I Informatique — 1.1 Algorithmes et Programmes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: #252535;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --accent3: #f472b6;
+    --warn: #fbbf24;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --c-color: #60a5fa;
+    --ocaml-color: #f97316;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(110,231,183,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,231,183,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    animation: floatOrb 20s ease-in-out infinite;
+  }
+  .orb1 { width: 600px; height: 600px; background: rgba(110,231,183,.07); top: -200px; left: -150px; }
+  .orb2 { width: 500px; height: 500px; background: rgba(129,140,248,.06); bottom: -200px; right: -100px; animation-delay: -10s; }
+
+  @keyframes floatOrb {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,20px) scale(1.05); }
+    66% { transform: translate(-20px,30px) scale(.95); }
+  }
+
+  /* ─── LAYOUT ─── */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    margin-bottom: 52px;
+  }
+
+  .breadcrumb {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .breadcrumb span { color: var(--accent); }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    font-weight: 400;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+  .tag-green { border-color: var(--accent); color: var(--accent); background: rgba(110,231,183,.08); }
+  .tag-blue  { border-color: var(--accent2); color: var(--accent2); background: rgba(129,140,248,.08); }
+  .tag-pink  { border-color: var(--accent3); color: var(--accent3); background: rgba(244,114,182,.08); }
+  .tag-yellow{ border-color: var(--warn); color: var(--warn); background: rgba(251,191,36,.08); }
+
+  /* ─── SECTION CARDS ─── */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .section-card:hover { border-color: rgba(110,231,183,.25); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 28px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+  }
+  .section-header:hover { background: rgba(255,255,255,.02); }
+
+  .section-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: .08em;
+    min-width: 36px;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .section-chevron {
+    width: 20px; height: 20px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: rotate(45deg);
+    transition: transform .3s, border-color .2s;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .section-card.open .section-chevron { transform: rotate(-135deg); border-color: var(--accent); }
+
+  .section-body {
+    display: none;
+    padding: 0 28px 28px;
+    border-top: 1px solid var(--border);
+  }
+  .section-card.open .section-body { display: block; }
+
+  /* ─── NOTION TABLE ─── */
+  .notion-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: .92rem;
+  }
+  .notion-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .notion-table td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(37,37,53,.6);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+  .notion-table tr:last-child td { border-bottom: none; }
+  .notion-table tr:hover td { background: rgba(255,255,255,.015); }
+
+  .notion-name {
+    font-weight: 600;
+    color: var(--accent2);
+    font-size: .9rem;
+    min-width: 200px;
+  }
+  .notion-comment { color: var(--text-dim); }
+
+  /* ─── THEORY BLOCKS ─── */
+  .theory-block {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 18px 20px;
+    margin: 16px 0;
+    font-size: .92rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+  .theory-block strong { color: var(--text); }
+  .theory-block .def-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  .alert-block {
+    background: rgba(251,191,36,.06);
+    border-left: 3px solid var(--warn);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: .88rem;
+    color: var(--warn);
+    line-height: 1.6;
+  }
+  .alert-block .alert-icon { font-size: 1rem; margin-right: 6px; }
+
+  .success-block {
+    background: rgba(110,231,183,.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: .88rem;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  /* ─── FORMULA BOX ─── */
+  .formula-box {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .9rem;
+    color: var(--accent3);
+    overflow-x: auto;
+  }
+
+  /* ─── CODE EDITOR ─── */
+  .code-tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 24px;
+    margin-bottom: 0;
+  }
+  .code-tab {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .08em;
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    cursor: pointer;
+    transition: all .15s;
+    color: var(--text-muted);
+    background: transparent;
+  }
+  .code-tab.active-c { background: rgba(96,165,250,.12); border-color: var(--c-color); color: var(--c-color); }
+  .code-tab.active-ocaml { background: rgba(249,115,22,.12); border-color: var(--ocaml-color); color: var(--ocaml-color); }
+  .code-tab:not(.active-c):not(.active-ocaml):hover { color: var(--text-dim); background: var(--surface2); }
+
+  .code-panel {
+    display: none;
+    background: #080810;
+    border: 1px solid var(--border);
+    border-radius: 0 8px 8px 8px;
+    overflow: hidden;
+  }
+  .code-panel.active { display: block; }
+  .code-panel.active-c-panel { border-color: rgba(96,165,250,.3); }
+  .code-panel.active-ocaml-panel { border-color: rgba(249,115,22,.3); }
+
+  .code-toolbar {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .lang-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .lang-c { background: rgba(96,165,250,.15); color: var(--c-color); border: 1px solid rgba(96,165,250,.3); }
+  .lang-ocaml { background: rgba(249,115,22,.15); color: var(--ocaml-color); border: 1px solid rgba(249,115,22,.3); }
+
+  .toolbar-spacer { flex: 1; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all .15s;
+    color: var(--text-dim);
+    background: transparent;
+  }
+  .btn:hover { border-color: var(--text-dim); color: var(--text); background: rgba(255,255,255,.04); }
+  .btn-run { border-color: var(--accent); color: var(--accent); }
+  .btn-run:hover { background: rgba(110,231,183,.1); }
+  .btn-dl { border-color: var(--accent2); color: var(--accent2); }
+  .btn-dl:hover { background: rgba(129,140,248,.1); }
+  .btn-reset { }
+
+  textarea.code-editor {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    line-height: 1.7;
+    color: #c9d1d9;
+    padding: 16px 18px;
+    min-height: 220px;
+    tab-size: 2;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .code-output {
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    min-height: 40px;
+    display: none;
+  }
+  .code-output.visible { display: block; }
+  .output-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .output-line { color: var(--accent); white-space: pre-wrap; line-height: 1.6; }
+  .output-error { color: #f87171; }
+  .output-info { color: var(--text-muted); font-style: italic; }
+
+  /* ─── COMPLEXITY TABLE ─── */
+  .complexity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .complexity-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    transition: border-color .15s;
+  }
+  .complexity-cell:hover { border-color: var(--accent2); }
+  .complexity-cell .c-notation {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent3);
+    margin-bottom: 6px;
+  }
+  .complexity-cell .c-name {
+    font-size: .75rem;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+  .complexity-cell .c-example {
+    font-size: .7rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ─── PARADIGM CARDS ─── */
+  .paradigm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .paradigm-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    transition: all .2s;
+  }
+  .paradigm-card:hover { transform: translateY(-2px); border-color: rgba(129,140,248,.4); }
+  .paradigm-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .paradigm-name { font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+  .paradigm-desc { font-size: .8rem; color: var(--text-dim); line-height: 1.5; }
+  .paradigm-lang {
+    margin-top: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: .72rem;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    background: rgba(255,255,255,.04);
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* ─── QUIZ ─── */
+  .quiz-container {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .quiz-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 14px;
+  }
+  .quiz-question { font-size: .95rem; font-weight: 600; margin-bottom: 16px; line-height: 1.5; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    font-size: .88rem;
+    color: var(--text-dim);
+  }
+  .quiz-option:hover:not(.answered) { border-color: var(--accent2); color: var(--text); background: rgba(129,140,248,.08); }
+  .quiz-option.correct { border-color: var(--accent); background: rgba(110,231,183,.1); color: var(--accent); }
+  .quiz-option.wrong { border-color: #f87171; background: rgba(248,113,113,.08); color: #f87171; }
+  .quiz-option.answered { cursor: default; }
+  .quiz-indicator {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem;
+    transition: all .2s;
+  }
+  .quiz-option:hover:not(.answered) .quiz-indicator { border-color: var(--accent2); }
+  .quiz-option.correct .quiz-indicator { background: var(--accent); color: #000; border-color: var(--accent); }
+  .quiz-option.wrong .quiz-indicator { background: #f87171; color: #000; border-color: #f87171; }
+  .quiz-feedback { margin-top: 16px; font-size: .85rem; color: var(--text-dim); display: none; line-height: 1.6; padding: 12px 16px; border-radius: 8px; background: rgba(255,255,255,.04); }
+  .quiz-feedback.visible { display: block; }
+
+  /* ─── SECTION LABELS ─── */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 24px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 20px 0 10px;
+  }
+
+  p { font-size: .9rem; line-height: 1.7; color: var(--text-dim); margin-bottom: 10px; }
+  p strong { color: var(--text); }
+
+  ul.list {
+    list-style: none;
+    margin: 10px 0;
+  }
+  ul.list li {
+    font-size: .88rem;
+    color: var(--text-dim);
+    padding: 5px 0 5px 20px;
+    position: relative;
+    line-height: 1.6;
+  }
+  ul.list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: .75rem;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82em;
+    background: rgba(255,255,255,.07);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--accent3);
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .progress-info { font-size: .85rem; color: var(--text-muted); }
+  .progress-info strong { color: var(--text); }
+  .progress-bar-wrap {
+    flex: 1;
+    margin: 0 20px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width .4s ease;
+  }
+
+  /* ─── TIMER ─── */
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 16px 0 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .timer-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .timer-icon { font-size: 1.1rem; }
+  .timer-digits {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .08em;
+    min-width: 70px;
+    transition: color .3s;
+  }
+  .timer-digits.hidden-timer { filter: blur(6px); user-select: none; }
+  .timer-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-timer {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .07em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-timer:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(129,140,248,.08); }
+  .btn-timer.paused { border-color: var(--warn); color: var(--warn); }
+
+  /* ─── QUIZ CONTROLS TOP ─── */
+  .quiz-controls-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .quiz-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--text-muted);
+  }
+  .btn-new-quiz {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .07em;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--accent3);
+    background: rgba(244,114,182,.08);
+    color: var(--accent3);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-new-quiz:hover { background: rgba(244,114,182,.16); transform: translateY(-1px); }
+
+  /* ─── SCORE PANEL ─── */
+  .score-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    margin-top: 24px;
+  }
+  .score-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .score-value {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -.02em;
+  }
+  .score-time {
+    font-family: 'Space Mono', monospace;
+    font-size: .85rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* ─── CONTACT SECTION ─── */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .contact-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    transition: all .2s;
+  }
+  .contact-card:hover { border-color: rgba(110,231,183,.35); transform: translateY(-2px); }
+  .contact-icon { font-size: 1.8rem; }
+  .contact-title { font-weight: 700; font-size: .95rem; }
+  .contact-desc { font-size: .78rem; color: var(--text-muted); line-height: 1.5; }
+  .qr-canvas {
+    border-radius: 8px;
+    background: #fff;
+    padding: 6px;
+    width: 148px;
+    height: 148px;
+    image-rendering: pixelated;
+  }
+  .contact-link {
+    font-family: 'Space Mono', monospace;
+    font-size: .72rem;
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid rgba(110,231,183,.3);
+    padding: 5px 12px;
+    border-radius: 6px;
+    transition: all .15s;
+  }
+  .contact-link:hover { background: rgba(110,231,183,.1); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  @media (max-width: 600px) {
+    .page { padding: 24px 14px 60px; }
+    .section-header { padding: 18px; }
+    .section-body { padding: 0 18px 20px; }
+    .paradigm-grid { grid-template-columns: 1fr; }
+    .complexity-grid { grid-template-columns: repeat(2, 1fr); }
+    .notion-table { font-size: .82rem; }
+    .notion-name { min-width: 140px; }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="breadcrumb">
+      MP2I / MPI — Informatique
+      <span>›</span> 1. Méthodes de programmation
+      <span>›</span> 1.1 Algorithmes et programmes
+    </div>
+    <h1>Algorithmes<br>et <em>Programmes</em></h1>
+    <p class="subtitle">Paradigmes de programmation, validité des algorithmes, complexité et représentation des flottants — les fondations de l'informatique théorique et pratique.</p>
+    <div class="tag-row">
+      <span class="tag tag-green">S1 — Premier semestre</span>
+      <span class="tag tag-blue">C &amp; OCaml</span>
+      <span class="tag tag-pink">Algorithmique</span>
+      <span class="tag tag-yellow">Programme officiel 2021</span>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div class="progress-header">
+    <div class="progress-info"><strong>Progression</strong><br>Section 1.1</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-info" id="progressText" style="text-align:right;">0 / 5 vus</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 1 : PROGRAMME OFFICIEL (NOTIONS)
+  ════════════════════════════════════════════════ -->
+  <div class="section-card" id="card1">
+    <div class="section-header" onclick="toggleCard('card1')">
+      <div class="section-number">01</div>
+      <div class="section-title">Notions du programme officiel</div>
+      <div class="section-chevron"></div>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:14px;">Le tableau ci-dessous reprend <strong>exactement</strong> les notions et commentaires du programme officiel (BO 2021) pour la section 1.1.</p>
+      <table class="notion-table">
+        <thead>
+          <tr>
+            <th>Notion</th>
+            <th>Commentaires</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="notion-name">Notion de programme comme mise en œuvre d'un algorithme<br><br>Paradigme impératif structuré, déclaratif fonctionnel, logique</td>
+            <td class="notion-comment">On ne présente pas de théorie générale sur les paradigmes de programmation ; on se contente d'observer les paradigmes employés sur des exemples. La notion de saut inconditionnel (<code>goto</code>) est hors programme. On mentionne le paradigme logique uniquement à l'occasion de la présentation des bases de données.</td>
+          </tr>
+          <tr>
+            <td class="notion-name">Caractère compilé ou interprété d'un langage</td>
+            <td class="notion-comment">Transformation d'un fichier texte source en un fichier objet puis en un fichier exécutable. Différence entre fichiers d'interface et fichiers d'implémentation.</td>
+          </tr>
+          <tr>
+            <td class="notion-name">Représentation des flottants<br>Problèmes de précision des calculs flottants</td>
+            <td class="notion-comment">On illustre l'impact de la représentation par des exemples de divergence entre le calcul théorique d'un algorithme et les valeurs calculées par un programme. Les comparaisons entre flottants prennent en compte la précision.</td>
+          </tr>
+          <tr>
+            <td class="notion-name">Terminaison, Correction partielle, Correction totale, Variant, Invariant</td>
+            <td class="notion-comment">La correction est partielle quand le résultat est correct lorsque l'algorithme s'arrête ; la correction est totale si elle est partielle et si l'algorithme termine.</td>
+          </tr>
+          <tr>
+            <td class="notion-name">Analyse de la complexité d'un algorithme<br>Complexité dans le pire cas, dans le cas moyen<br>Notion de coût amorti</td>
+            <td class="notion-comment">On limite l'étude de la complexité dans le cas moyen et du coût amorti à quelques exemples simples.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 2 : COURS THÉORIQUE
+  ════════════════════════════════════════════════ -->
+  <div class="section-card" id="card2">
+    <div class="section-header" onclick="toggleCard('card2')">
+      <div class="section-number">02</div>
+      <div class="section-title">Rappels de cours</div>
+      <div class="section-chevron"></div>
+    </div>
+    <div class="section-body">
+
+      <!-- 2.1 Paradigmes -->
+      <div class="section-label">2.1 — Paradigmes de programmation</div>
+      <p>Un <strong>algorithme</strong> est une suite finie d'instructions non ambiguës permettant de résoudre un problème. Un <strong>programme</strong> est la mise en œuvre concrète d'un algorithme dans un langage de programmation donné.</p>
+
+      <div class="paradigm-grid">
+        <div class="paradigm-card">
+          <div class="paradigm-icon">⚙️</div>
+          <div class="paradigm-name">Impératif structuré</div>
+          <div class="paradigm-desc">On décrit <em>comment</em> faire les calculs : séquences d'instructions, conditions, boucles. L'état de la mémoire évolue au fil de l'exécution.</div>
+          <span class="paradigm-lang">C — langage de prédilection</span>
+        </div>
+        <div class="paradigm-card">
+          <div class="paradigm-icon">λ</div>
+          <div class="paradigm-name">Déclaratif fonctionnel</div>
+          <div class="paradigm-desc">On décrit <em>quoi</em> calculer via des fonctions pures et la récursion. Pas d'effets de bord, l'état mutable est évité autant que possible.</div>
+          <span class="paradigm-lang">OCaml — fonctionnel par défaut</span>
+        </div>
+        <div class="paradigm-card">
+          <div class="paradigm-icon">🗃️</div>
+          <div class="paradigm-name">Logique</div>
+          <div class="paradigm-desc">On exprime des faits et des règles ; le système déduit les réponses. Mentionné uniquement dans le contexte des bases de données (SQL).</div>
+          <span class="paradigm-lang">SQL (Prolog hors programme)</span>
+        </div>
+      </div>
+
+      <div class="alert-block">
+        <span class="alert-icon">⚠️</span>
+        Hors programme : toute théorie générale des paradigmes, la notion de saut inconditionnel (<code>goto</code>).
+      </div>
+
+      <!-- 2.2 Compilé vs Interprété -->
+      <div class="section-label">2.2 — Compilé vs interprété</div>
+      <div class="theory-block">
+        <div class="def-title">Chaîne de compilation (C)</div>
+        <p style="margin:0; color:var(--text-dim); font-size:.9rem; line-height:1.7;">
+          <strong>Source (.c)</strong> → préprocesseur → <strong>Objet (.o)</strong> → éditeur de liens → <strong>Exécutable</strong><br>
+          Les fichiers <code>.h</code> (interface) déclarent les types et signatures ; les fichiers <code>.c</code> (implémentation) fournissent les définitions.
+        </p>
+      </div>
+      <div class="theory-block">
+        <div class="def-title">OCaml — compilé ou interprété</div>
+        <p style="margin:0; color:var(--text-dim); font-size:.9rem; line-height:1.7;">
+          OCaml peut être utilisé en mode <strong>interprété</strong> (toplevel, <code>ocaml</code>) ou <strong>compilé</strong> vers du bytecode (<code>ocamlc</code>) ou du code natif (<code>ocamlopt</code>).
+        </p>
+      </div>
+
+      <!-- 2.3 Flottants -->
+      <div class="section-label">2.3 — Représentation des flottants (IEEE 754)</div>
+      <p>Un flottant <strong>double précision</strong> (64 bits) est représenté par : 1 bit de signe, 11 bits d'exposant, 52 bits de mantisse. La précision relative est de l'ordre de 10⁻¹⁶.</p>
+
+      <div class="theory-block">
+        <div class="def-title">Conséquences pratiques</div>
+        <ul class="list" style="margin:0;">
+          <li><strong>Non-associativité</strong> : <code>(a + b) + c ≠ a + (b + c)</code> en général</li>
+          <li><strong>Comparaisons</strong> : ne jamais tester <code>a == b</code> pour des flottants ; utiliser <code>|a - b| &lt; ε</code></li>
+          <li><strong>Accumulation d'erreurs</strong> : les sommes de nombreux termes peuvent diverger du résultat théorique</li>
+        </ul>
+      </div>
+
+      <!-- 2.4 Terminaison & Correction -->
+      <div class="section-label">2.4 — Terminaison, Correction, Variant, Invariant</div>
+
+      <div class="theory-block">
+        <div class="def-title">Correction partielle</div>
+        Si l'algorithme se termine, alors son résultat est correct. (On suppose la terminaison sans la prouver.)
+      </div>
+      <div class="theory-block">
+        <div class="def-title">Correction totale</div>
+        L'algorithme termine <em>et</em> son résultat est correct. = Correction partielle + Terminaison.
+      </div>
+      <div class="theory-block">
+        <div class="def-title">Variant de boucle</div>
+        Expression entière <strong>V</strong>, strictement décroissante et minorée (≥ 0) à chaque itération. Garantit la <strong>terminaison</strong>.
+      </div>
+      <div class="theory-block">
+        <div class="def-title">Invariant de boucle</div>
+        Propriété <strong>P</strong> vraie avant la boucle, qui reste vraie après chaque itération. Garantit la <strong>correction</strong>.
+      </div>
+
+      <div class="success-block">
+        💡 <strong>Méthode :</strong> Pour une boucle <code>while</code>, choisir un invariant décrivant ce qui a été "fait" jusqu'ici, puis montrer qu'il est initialement vrai, préservé, et qu'il implique la postcondition à la sortie.
+      </div>
+
+      <!-- 2.5 Complexité -->
+      <div class="section-label">2.5 — Complexité en temps</div>
+      <p>On mesure le nombre d'<strong>opérations élémentaires</strong> (lectures/écritures mémoire, opérations arithmétiques…) en fonction de la taille <strong>n</strong> de l'entrée.</p>
+
+      <div class="complexity-grid">
+        <div class="complexity-cell">
+          <div class="c-notation">O(1)</div>
+          <div class="c-name">Constant</div>
+          <div class="c-example">accès tableau</div>
+        </div>
+        <div class="complexity-cell">
+          <div class="c-notation">O(log n)</div>
+          <div class="c-name">Logarithmique</div>
+          <div class="c-example">recherche dichotomique</div>
+        </div>
+        <div class="complexity-cell">
+          <div class="c-notation">O(n)</div>
+          <div class="c-name">Linéaire</div>
+          <div class="c-example">parcours de liste</div>
+        </div>
+        <div class="complexity-cell">
+          <div class="c-notation">O(n log n)</div>
+          <div class="c-name">Quasi-linéaire</div>
+          <div class="c-example">tri fusion</div>
+        </div>
+        <div class="complexity-cell">
+          <div class="c-notation">O(n²)</div>
+          <div class="c-name">Quadratique</div>
+          <div class="c-example">tri insertion</div>
+        </div>
+        <div class="complexity-cell">
+          <div class="c-notation">O(2ⁿ)</div>
+          <div class="c-name">Exponentiel</div>
+          <div class="c-example">exploration arbre</div>
+        </div>
+      </div>
+
+      <div class="theory-block">
+        <div class="def-title">Coût amorti</div>
+        Certaines opérations sont parfois coûteuses mais rarement. Le <strong>coût amorti</strong> est le coût moyen par opération sur une séquence. <em>Exemple :</em> redimensionnement d'un tableau dynamique (push_back) — coût amorti O(1) même si un redimensionnement coûte O(n).
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 3 : EXEMPLES DE CODE
+  ════════════════════════════════════════════════ -->
+  <div class="section-card" id="card3">
+    <div class="section-header" onclick="toggleCard('card3')">
+      <div class="section-number">03</div>
+      <div class="section-title">Exemples de code en C et OCaml</div>
+      <div class="section-chevron"></div>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:14px;">Les blocs de code ci-dessous sont <strong>éditables</strong>. Modifiez-les librement et téléchargez-les.</p>
+
+      <!-- Exemple 1: Recherche séquentielle avec invariant -->
+      <h3>① Recherche séquentielle — Invariant de boucle</h3>
+      <p>Trouver si <code>val</code> appartient au tableau <code>t</code> de taille <code>n</code>. <strong>Invariant :</strong> val n'est pas dans t[0..i-1].</p>
+
+      <div id="ex1-tabs" class="code-tabs">
+        <button class="code-tab active-c" onclick="switchTab('ex1', 'c', this)">C</button>
+        <button class="code-tab" onclick="switchTab('ex1', 'ocaml', this)">OCaml</button>
+      </div>
+
+      <div id="ex1-c" class="code-panel active active-c-panel">
+        <div class="code-toolbar">
+          <span class="lang-badge lang-c">C99</span>
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-run" onclick="runCode('ex1-c')">▶ Simuler</button>
+          <button class="btn btn-dl" onclick="downloadCode('ex1-c', 'recherche.c')">↓ .c</button>
+          <button class="btn btn-reset" onclick="resetCode('ex1-c', 'ex1c')">↺ Reset</button>
+        </div>
+        <textarea class="code-editor" id="ex1-c-editor" spellcheck="false">#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+/*
+ * recherche_seq : cherche val dans t[0..n-1]
+ * Précondition  : n >= 0
+ * Postcondition : retourne true ssi val ∈ {t[0],...,t[n-1]}
+ *
+ * Invariant  : val ∉ t[0..i-1]
+ * Variant    : n - i  (décroit strictement, minoré par 0)
+ */
+bool recherche_seq(int t[], size_t n, int val) {
+    size_t i = 0;
+    while (i < n) {
+        /* Invariant vérifié : val ∉ t[0..i-1] */
+        if (t[i] == val)
+            return true;
+        i++;
+        /* Variant : n-i a bien décru d'une unité */
+    }
+    /* Invariant final : val ∉ t[0..n-1] → Postcondition : false */
+    return false;
+}
+
+/* Complexité : O(n) dans le pire cas, O(1) dans le meilleur */
+int main(void) {
+    int tab[] = {4, 7, 2, 9, 1, 5};
+    size_t n = 6;
+
+    printf("Recherche de 9 : %s\n", recherche_seq(tab, n, 9) ? "trouvé" : "absent");
+    printf("Recherche de 3 : %s\n", recherche_seq(tab, n, 3) ? "trouvé" : "absent");
+    return 0;
+}</textarea>
+        <div class="code-output" id="ex1-c-output">
+          <div class="output-label">sortie simulée</div>
+          <div class="output-content"></div>
+        </div>
+      </div>
+
+      <div id="ex1-ocaml" class="code-panel active-ocaml-panel">
+        <div class="code-toolbar">
+          <span class="lang-badge lang-ocaml">OCaml</span>
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-run" onclick="runCode('ex1-ocaml')">▶ Simuler</button>
+          <button class="btn btn-dl" onclick="downloadCode('ex1-ocaml', 'recherche.ml')">↓ .ml</button>
+          <button class="btn btn-reset" onclick="resetCode('ex1-ocaml', 'ex1ocaml')">↺ Reset</button>
+        </div>
+        <textarea class="code-editor" id="ex1-ocaml-editor" spellcheck="false">(* recherche_seq : 'a array -> 'a -> bool
+   Précondition  : néant (tableau quelconque)
+   Postcondition : true ssi val ∈ t
+
+   Invariant  : val ∉ t[0..i-1]
+   Variant    : Array.length t - i *)
+
+let recherche_seq t val_ =
+  let n = Array.length t in
+  let i = ref 0 in
+  while !i < n && t.(!i) <> val_ do
+    incr i
+    (* Variant : n - !i a décru, Invariant : val ∉ t[0.. !i-1] *)
+  done;
+  !i < n
+
+(* Version récursive (style fonctionnel) *)
+let rec recherche_rec t val_ i =
+  if i >= Array.length t then false
+  else if t.(i) = val_ then true
+  else recherche_rec t val_ (i + 1)
+
+let () =
+  let tab = [| 4; 7; 2; 9; 1; 5 |] in
+  Printf.printf "Recherche de 9 : %b\n" (recherche_seq tab 9);
+  Printf.printf "Recherche de 3 : %b\n" (recherche_seq tab 3);
+  Printf.printf "Récursif de 7  : %b\n" (recherche_rec tab 7 0)</textarea>
+        <div class="code-output" id="ex1-ocaml-output">
+          <div class="output-label">sortie simulée</div>
+          <div class="output-content"></div>
+        </div>
+      </div>
+
+      <!-- Exemple 2: Précision des flottants -->
+      <h3 style="margin-top:28px;">② Problèmes de précision flottante</h3>
+      <p>Illustration de la non-associativité et des erreurs d'arrondi.</p>
+
+      <div id="ex2-tabs" class="code-tabs">
+        <button class="code-tab active-c" onclick="switchTab('ex2', 'c', this)">C</button>
+        <button class="code-tab" onclick="switchTab('ex2', 'ocaml', this)">OCaml</button>
+      </div>
+
+      <div id="ex2-c" class="code-panel active active-c-panel">
+        <div class="code-toolbar">
+          <span class="lang-badge lang-c">C99</span>
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-run" onclick="runCode('ex2-c')">▶ Simuler</button>
+          <button class="btn btn-dl" onclick="downloadCode('ex2-c', 'flottants.c')">↓ .c</button>
+          <button class="btn btn-reset" onclick="resetCode('ex2-c', 'ex2c')">↺ Reset</button>
+        </div>
+        <textarea class="code-editor" id="ex2-c-editor" spellcheck="false">#include <stdio.h>
+#include <math.h>
+#include <stdbool.h>
+
+/* ── Epsilon de comparaison ── */
+#define EPSILON 1e-9
+
+bool approx_egal(double a, double b) {
+    return fabs(a - b) < EPSILON;
+}
+
+int main(void) {
+    /* Non-associativité */
+    double a = 1e15, b = -1e15, c = 1.0;
+    printf("(a+b)+c = %.17g\n", (a + b) + c); /* attendu : 1.0 */
+    printf("a+(b+c) = %.17g\n", a + (b + c)); /* peut différer ! */
+
+    /* Comparaison naïve vs correcte */
+    double x = 0.1 + 0.2;
+    printf("\n0.1 + 0.2 == 0.3 ?          %s  (MAUVAIS)\n",
+           (x == 0.3) ? "true" : "false");
+    printf("|0.1+0.2 - 0.3| < ε ?       %s  (CORRECT)\n",
+           approx_egal(x, 0.3) ? "true" : "false");
+
+    /* Somme de petits termes : instabilité numérique */
+    double somme = 0.0;
+    for (int i = 0; i < 1000; i++)
+        somme += 0.001;           /* devrait valoir 1.0 */
+    printf("\n1000 × 0.001  = %.17g\n", somme);
+    printf("Erreur        = %.3e\n", fabs(somme - 1.0));
+    return 0;
+}</textarea>
+        <div class="code-output" id="ex2-c-output">
+          <div class="output-label">sortie simulée</div>
+          <div class="output-content"></div>
+        </div>
+      </div>
+
+      <div id="ex2-ocaml" class="code-panel active-ocaml-panel">
+        <div class="code-toolbar">
+          <span class="lang-badge lang-ocaml">OCaml</span>
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-run" onclick="runCode('ex2-ocaml')">▶ Simuler</button>
+          <button class="btn btn-dl" onclick="downloadCode('ex2-ocaml', 'flottants.ml')">↓ .ml</button>
+          <button class="btn btn-reset" onclick="resetCode('ex2-ocaml', 'ex2ocaml')">↺ Reset</button>
+        </div>
+        <textarea class="code-editor" id="ex2-ocaml-editor" spellcheck="false">let epsilon = 1e-9
+
+let approx_egal a b = Float.abs (a -. b) < epsilon
+
+let () =
+  (* Non-associativité *)
+  let a = 1e15 and b = -1e15 and c = 1.0 in
+  Printf.printf "(a+.b)+.c = %.17g\n" ((a +. b) +. c);
+  Printf.printf "a+.(b+.c) = %.17g\n" (a +. (b +. c));
+
+  (* Comparaison *)
+  let x = 0.1 +. 0.2 in
+  Printf.printf "\n0.1 +. 0.2 = 0.3 ?         %b  (MAUVAIS)\n"  (x = 0.3);
+  Printf.printf "|0.1+0.2 - 0.3| < ε ?       %b  (CORRECT)\n" (approx_egal x 0.3);
+
+  (* Accumulation *)
+  let somme = ref 0.0 in
+  for _ = 1 to 1000 do somme := !somme +. 0.001 done;
+  Printf.printf "\n1000 × 0.001 = %.17g\n" !somme;
+  Printf.printf "Erreur       = %.3e\n"    (Float.abs (!somme -. 1.0))</textarea>
+        <div class="code-output" id="ex2-ocaml-output">
+          <div class="output-label">sortie simulée</div>
+          <div class="output-content"></div>
+        </div>
+      </div>
+
+      <!-- Exemple 3: Tri par insertion + complexité -->
+      <h3 style="margin-top:28px;">③ Tri par insertion — Variant &amp; Invariant + Complexité</h3>
+
+      <div id="ex3-tabs" class="code-tabs">
+        <button class="code-tab active-c" onclick="switchTab('ex3', 'c', this)">C</button>
+        <button class="code-tab" onclick="switchTab('ex3', 'ocaml', this)">OCaml</button>
+      </div>
+
+      <div id="ex3-c" class="code-panel active active-c-panel">
+        <div class="code-toolbar">
+          <span class="lang-badge lang-c">C99</span>
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-run" onclick="runCode('ex3-c')">▶ Simuler</button>
+          <button class="btn btn-dl" onclick="downloadCode('ex3-c', 'tri_insertion.c')">↓ .c</button>
+          <button class="btn btn-reset" onclick="resetCode('ex3-c', 'ex3c')">↺ Reset</button>
+        </div>
+        <textarea class="code-editor" id="ex3-c-editor" spellcheck="false">#include <stdio.h>
+
+/*
+ * tri_insertion : trie t[0..n-1] par ordre croissant
+ *
+ * Invariant externe (boucle i) :
+ *   t[0..i-1] est trié AND contient les mêmes éléments qu'initialement
+ * Variant externe : n - i
+ *
+ * Complexité : O(n²) pire cas (tableau trié en sens inverse)
+ *              O(n)  meilleur cas (tableau déjà trié)
+ */
+void tri_insertion(int t[], int n) {
+    for (int i = 1; i < n; i++) {
+        int cle = t[i];
+        int j = i - 1;
+        /* Invariant interne : t[j+1..i] >= cle et t[j+1..i] sont triés */
+        while (j >= 0 && t[j] > cle) {
+            t[j + 1] = t[j];
+            j--;
+        }
+        t[j + 1] = cle;
+        /* t[0..i] est maintenant trié */
+    }
+}
+
+void affiche(int t[], int n) {
+    printf("[");
+    for (int i = 0; i < n; i++)
+        printf(i < n-1 ? "%d, " : "%d", t[i]);
+    printf("]\n");
+}
+
+int main(void) {
+    int t[] = {5, 2, 8, 1, 9, 3, 7, 4, 6};
+    int n = 9;
+    printf("Avant  : "); affiche(t, n);
+    tri_insertion(t, n);
+    printf("Après  : "); affiche(t, n);
+    return 0;
+}</textarea>
+        <div class="code-output" id="ex3-c-output">
+          <div class="output-label">sortie simulée</div>
+          <div class="output-content"></div>
+        </div>
+      </div>
+
+      <div id="ex3-ocaml" class="code-panel active-ocaml-panel">
+        <div class="code-toolbar">
+          <span class="lang-badge lang-ocaml">OCaml</span>
+          <span class="toolbar-spacer"></span>
+          <button class="btn btn-run" onclick="runCode('ex3-ocaml')">▶ Simuler</button>
+          <button class="btn btn-dl" onclick="downloadCode('ex3-ocaml', 'tri_insertion.ml')">↓ .ml</button>
+          <button class="btn btn-reset" onclick="resetCode('ex3-ocaml', 'ex3ocaml')">↺ Reset</button>
+        </div>
+        <textarea class="code-editor" id="ex3-ocaml-editor" spellcheck="false">(* tri_insertion : int array -> unit
+   Trie le tableau en place (style impératif OCaml)
+   Invariant : t[0..i-1] trié après i itérations
+   Complexité : O(n²) pire cas, O(n) meilleur cas *)
+
+let tri_insertion t =
+  let n = Array.length t in
+  for i = 1 to n - 1 do
+    let cle = t.(i) in
+    let j = ref (i - 1) in
+    while !j >= 0 && t.(!j) > cle do
+      t.(!j + 1) <- t.(!j);
+      decr j
+    done;
+    t.(!j + 1) <- cle
+    (* Invariant : t[0..i] est trié *)
+  done
+
+(* Version purement fonctionnelle sur les listes *)
+let rec insert x = function
+  | [] -> [x]
+  | h :: t when x <= h -> x :: h :: t
+  | h :: t -> h :: insert x t
+
+let tri_insertion_lst lst =
+  List.fold_left (fun acc x -> insert x acc) [] lst
+
+let () =
+  let t = [| 5; 2; 8; 1; 9; 3; 7; 4; 6 |] in
+  Printf.printf "Avant  : %s\n"
+    (String.concat ", " (Array.to_list t |> List.map string_of_int));
+  tri_insertion t;
+  Printf.printf "Après  : %s\n"
+    (String.concat ", " (Array.to_list t |> List.map string_of_int));
+  let lst = [5; 2; 8; 1; 9; 3] in
+  Printf.printf "Liste  : %s\n"
+    (String.concat ", " (List.map string_of_int (tri_insertion_lst lst)))</textarea>
+        <div class="code-output" id="ex3-ocaml-output">
+          <div class="output-label">sortie simulée</div>
+          <div class="output-content"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 4 : QUIZ
+  ════════════════════════════════════════════════ -->
+  <div class="section-card" id="card4">
+    <div class="section-header" onclick="toggleCard('card4')">
+      <div class="section-number">04</div>
+      <div class="section-title">Auto-évaluation — Questions de cours</div>
+      <div class="section-chevron"></div>
+    </div>
+    <div class="section-body">
+
+      <!-- TIMER BAR -->
+      <div class="timer-bar" id="timerBar">
+        <div class="timer-display">
+          <span class="timer-icon">⏱</span>
+          <span class="timer-digits" id="timerDigits">00:00</span>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-timer" id="btnPause" onclick="timerToggle()" title="Pause / Reprendre">⏸ Pause</button>
+          <button class="btn-timer" onclick="timerReset()" title="Réinitialiser">↺ Reset</button>
+          <button class="btn-timer" onclick="timerToggleVisible()" id="btnVisibility" title="Masquer/Afficher">👁 Masquer</button>
+        </div>
+      </div>
+
+      <!-- QUIZ CONTROLS -->
+      <div class="quiz-controls-top">
+        <div class="quiz-meta" id="quizMeta">10 questions — tirage aléatoire</div>
+        <button class="btn-new-quiz" onclick="generateQuiz()">🔀 Nouveau QCM</button>
+      </div>
+
+      <!-- QUIZ CONTAINER -->
+      <div id="quizArea"></div>
+
+      <!-- SCORE PANEL (hidden until finished) -->
+      <div class="score-panel" id="scorePanel" style="display:none;">
+        <div class="score-label">Score final</div>
+        <div class="score-value" id="scoreValue">—</div>
+        <div class="score-time" id="scoreTime"></div>
+        <button class="btn-new-quiz" onclick="generateQuiz()" style="margin-top:16px;">🔀 Nouveau QCM</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SECTION 5 : CONTACT
+  ════════════════════════════════════════════════ -->
+  <div class="section-card" id="card5">
+    <div class="section-header" onclick="toggleCard('card5')">
+      <div class="section-number">05</div>
+      <div class="section-title">Contact &amp; Prise de rendez-vous</div>
+      <div class="section-chevron"></div>
+    </div>
+    <div class="section-body">
+      <p style="margin-top:14px; margin-bottom:24px;">Scannez le QR code correspondant à votre profil ou cliquez sur le lien pour accéder au formulaire ou réserver un créneau.</p>
+
+      <div class="contact-grid" id="contactGrid">
+        <div class="contact-card">
+          <div class="contact-icon">📋</div>
+          <div class="contact-title">Formulaire de retour</div>
+          <div class="contact-desc">Donnez votre avis sur le cours, signalez une erreur ou posez une question.</div>
+          <canvas class="qr-canvas" id="qr0" width="160" height="160"></canvas>
+          <a class="contact-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">Google Forms ↗</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">🎓</div>
+          <div class="contact-title">Élèves — 30 min</div>
+          <div class="contact-desc">Réservez un créneau individuel de 30 minutes pour un point pédagogique.</div>
+          <canvas class="qr-canvas" id="qr1" width="160" height="160"></canvas>
+          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/30min?month=2026-03" target="_blank">Calendly ↗</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">🏫</div>
+          <div class="contact-title">Professeurs — 45 min</div>
+          <div class="contact-desc">Appel professionnel : formation, collaboration ou partenariat pédagogique.</div>
+          <canvas class="qr-canvas" id="qr2" width="160" height="160"></canvas>
+          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min?month=2026-03" target="_blank">Calendly ↗</a>
+        </div>
+        <div class="contact-card">
+          <div class="contact-icon">👨‍👩‍👧</div>
+          <div class="contact-title">Parents — 15 min</div>
+          <div class="contact-desc">Présentation de l'outil et point sur le suivi de votre enfant.</div>
+          <canvas class="qr-canvas" id="qr3" width="160" height="160"></canvas>
+          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min?month=2026-03" target="_blank">Calendly ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ─── Stored original code ───────────────────────────────────────────────────
+const originals = {};
+document.querySelectorAll('textarea.code-editor').forEach(ta => {
+  originals[ta.id] = ta.value;
+});
+
+// ─── Toggle sections ─────────────────────────────────────────────────────────
+let openedCards = new Set();
+
+function toggleCard(id) {
+  const card = document.getElementById(id);
+  const wasOpen = card.classList.contains('open');
+  card.classList.toggle('open');
+  if (!wasOpen) {
+    openedCards.add(id);
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const total = 5;
+  const done = openedCards.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total} vus`;
+}
+
+// ─── Tab switching ────────────────────────────────────────────────────────────
+function switchTab(prefix, lang, btn) {
+  const cPanel   = document.getElementById(`${prefix}-c`);
+  const ocPanel  = document.getElementById(`${prefix}-ocaml`);
+  const tabsDiv  = document.getElementById(`${prefix}-tabs`);
+  const tabs     = tabsDiv.querySelectorAll('.code-tab');
+
+  tabs.forEach(t => t.className = 'code-tab');
+
+  if (lang === 'c') {
+    cPanel.classList.add('active');
+    ocPanel.classList.remove('active');
+    btn.classList.add('active-c');
+  } else {
+    ocPanel.classList.add('active');
+    cPanel.classList.remove('active');
+    btn.classList.add('active-ocaml');
+  }
+}
+
+// ─── Reset code ───────────────────────────────────────────────────────────────
+function resetCode(panelId, key) {
+  const ta = document.getElementById(`${panelId}-editor`);
+  if (ta && originals[ta.id]) {
+    ta.value = originals[ta.id];
+  }
+  const out = document.getElementById(`${panelId}-output`);
+  if (out) { out.classList.remove('visible'); }
+}
+
+// ─── Run simulation ───────────────────────────────────────────────────────────
+const simOutputs = {
+  'ex1-c':     "Recherche de 9 : trouvé\nRecherche de 3 : absent",
+  'ex1-ocaml': "Recherche de 9 : true\nRecherche de 3 : false\nRécursif de 7  : true",
+  'ex2-c':     "(a+b)+c = 1\na+(b+c) = 1\n\n0.1 + 0.2 == 0.3 ?          false  (MAUVAIS)\n|0.1+0.2 - 0.3| < ε ?       true  (CORRECT)\n\n1000 × 0.001  = 0.99999999999999989\nErreur        = 1.110e-16",
+  'ex2-ocaml': "(a+.b)+.c = 1\na+.(b+.c) = 1\n\n0.1 +. 0.2 = 0.3 ?         false  (MAUVAIS)\n|0.1+0.2 - 0.3| < ε ?       true  (CORRECT)\n\n1000 × 0.001 = 0.99999999999999989\nErreur       = 1.110e-16",
+  'ex3-c':     "Avant  : [5, 2, 8, 1, 9, 3, 7, 4, 6]\nAprès  : [1, 2, 3, 4, 5, 6, 7, 8, 9]",
+  'ex3-ocaml': "Avant  : 5, 2, 8, 1, 9, 3, 7, 4, 6\nAprès  : 1, 2, 3, 4, 5, 6, 7, 8, 9\nListe  : 1, 2, 3, 5, 8, 9"
+};
+
+function runCode(panelId) {
+  const out = document.getElementById(`${panelId}-output`);
+  if (!out) return;
+  const content = out.querySelector('.output-content');
+  const simResult = simOutputs[panelId];
+
+  out.classList.add('visible');
+  if (simResult) {
+    content.innerHTML = `<div class="output-line">${escHtml(simResult)}</div>`;
+  } else {
+    content.innerHTML = `<div class="output-info">⚠ Simulation non disponible pour ce bloc. Compilez avec gcc/ocamlopt localement.</div>`;
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ─── Download ──────────────────────────────────────────────────────────────────
+function downloadCode(panelId, filename) {
+  const ta = document.getElementById(`${panelId}-editor`);
+  if (!ta) return;
+  const blob = new Blob([ta.value], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ─── Quiz ──────────────────────────────────────────────────────────────────────
+const ALL_QUESTIONS = [
+  {
+    q: "Un algorithme a une correction <strong>totale</strong> si :",
+    opts: [
+      { t: "Son résultat est correct quand il termine, mais il peut ne pas terminer.", ok: false, fb: "Non — la correction totale exige aussi la terminaison." },
+      { t: "Il termine toujours ET son résultat est correct.", ok: true,  fb: "✓ Exact ! Correction totale = correction partielle + terminaison garantie." },
+      { t: "Son résultat est correct en moyenne, même s'il peut parfois être faux.", ok: false, fb: "Non — c'est la définition d'un algorithme probabiliste approché, pas de la correction totale." }
+    ]
+  },
+  {
+    q: "À quoi sert le <strong>variant de boucle</strong> ?",
+    opts: [
+      { t: "Garantir que l'invariant est préservé à chaque itération.", ok: false, fb: "Non — le variant prouve la terminaison ; l'invariant garantit la correction." },
+      { t: "Prouver la correction partielle de la boucle.", ok: false, fb: "Non — la correction partielle est établie par l'invariant de boucle." },
+      { t: "Prouver la <strong>terminaison</strong> de la boucle.", ok: true,  fb: "✓ Correct ! Le variant est une expression entière strictement décroissante et minorée par 0 à chaque itération." }
+    ]
+  },
+  {
+    q: "En C, <code>0.1 + 0.2 == 0.3</code> est-il vrai ?",
+    opts: [
+      { t: "Oui, toujours.", ok: false, fb: "Non — 0.1, 0.2 et 0.3 ne sont pas représentables exactement en binaire." },
+      { t: "Non — à cause des erreurs d'arrondi en virgule flottante (IEEE 754).", ok: true,  fb: "✓ Exact ! Il faut utiliser |a − b| < ε pour comparer des flottants." },
+      { t: "Cela dépend du compilateur.", ok: false, fb: "Non — c'est une propriété de la représentation IEEE 754, indépendante du compilateur." }
+    ]
+  },
+  {
+    q: "Quel est le paradigme principal d'<strong>OCaml</strong> tel qu'il est présenté en MP2I ?",
+    opts: [
+      { t: "Impératif structuré.", ok: false, fb: "OCaml supporte l'impératif, mais son paradigme mis en avant en MP2I est fonctionnel." },
+      { t: "Déclaratif fonctionnel.", ok: true,  fb: "✓ Correct ! OCaml est principalement fonctionnel : fonctions d'ordre supérieur, récursion, types algébriques." },
+      { t: "Logique.", ok: false, fb: "Non — le paradigme logique est illustré par SQL en MP2I." }
+    ]
+  },
+  {
+    q: "Le tri par insertion a une complexité dans le <strong>pire cas</strong> de :",
+    opts: [
+      { t: "O(n log n)", ok: false, fb: "Non — O(n log n) correspond au tri fusion ou tri rapide (en moyenne)." },
+      { t: "O(n)", ok: false, fb: "Non — O(n) n'est que le meilleur cas (tableau déjà trié)." },
+      { t: "O(n²)", ok: true,  fb: "✓ Correct ! Chaque élément peut être comparé à tous ceux avant lui : 1+2+…+(n-1) = O(n²)." }
+    ]
+  },
+  {
+    q: "Qu'est-ce que la <strong>correction partielle</strong> d'un algorithme ?",
+    opts: [
+      { t: "L'algorithme termine toujours.", ok: false, fb: "Non — la terminaison seule ne garantit pas la correction." },
+      { t: "Si l'algorithme termine, alors son résultat est correct.", ok: true,  fb: "✓ Exact ! La correction partielle suppose la terminaison sans la prouver." },
+      { t: "L'algorithme donne un résultat correct dans au moins 50% des cas.", ok: false, fb: "Non — la correction partielle exige que le résultat soit correct chaque fois qu'il y a un résultat." }
+    ]
+  },
+  {
+    q: "Quelle est la complexité de la <strong>recherche dichotomique</strong> dans un tableau trié ?",
+    opts: [
+      { t: "O(n)", ok: false, fb: "Non — O(n) correspond à la recherche séquentielle." },
+      { t: "O(log n)", ok: true,  fb: "✓ Correct ! À chaque étape, la taille du problème est divisée par 2 : T(n) = T(n/2) + O(1) ⟹ O(log n)." },
+      { t: "O(1)", ok: false, fb: "Non — O(1) serait le cas d'un accès direct (hashmap), pas d'une dichotomie." }
+    ]
+  },
+  {
+    q: "Un langage dit de <strong>bas niveau d'abstraction</strong> comme C permet notamment :",
+    opts: [
+      { t: "La gestion automatique de la mémoire (garbage collector).", ok: false, fb: "Non — la gestion automatique est une caractéristique des langages de haut niveau comme OCaml ou Java." },
+      { t: "Une gestion explicite de la mémoire avec malloc et free.", ok: true,  fb: "✓ Exact ! Le programmeur contrôle explicitement l'allocation (malloc) et la libération (free) de la mémoire." },
+      { t: "L'absence totale de pointeurs.", ok: false, fb: "Non — les pointeurs sont au cœur du langage C." }
+    ]
+  },
+  {
+    q: "Que représente la notation <strong>O(f(n))</strong> en complexité ?",
+    opts: [
+      { t: "Le nombre exact d'opérations effectuées.", ok: false, fb: "Non — O(f(n)) est une borne supérieure asymptotique, pas le nombre exact." },
+      { t: "Une borne supérieure asymptotique du nombre d'opérations.", ok: true,  fb: "✓ Correct ! T(n) = O(f(n)) signifie qu'il existe c > 0, n₀ tel que T(n) ≤ c·f(n) pour tout n ≥ n₀." },
+      { t: "Le nombre moyen d'opérations dans tous les cas.", ok: false, fb: "Non — O représente le pire cas (worst case), pas la moyenne." }
+    ]
+  },
+  {
+    q: "Le <strong>coût amorti</strong> d'une opération dans une structure de données est :",
+    opts: [
+      { t: "Le coût de la pire opération possible.", ok: false, fb: "Non — c'est la définition du coût dans le pire cas, pas du coût amorti." },
+      { t: "Le coût moyen par opération sur une séquence d'opérations.", ok: true,  fb: "✓ Exact ! Exemple : push_back dans un tableau dynamique coûte O(1) amorti malgré des redimensionnements occasionnels O(n)." },
+      { t: "Le coût minimal possible d'une opération.", ok: false, fb: "Non — c'est la définition du meilleur cas." }
+    ]
+  },
+  {
+    q: "Dans la chaîne de compilation C, que produit l'<strong>éditeur de liens</strong> (linker) ?",
+    opts: [
+      { t: "Un fichier objet (.o)", ok: false, fb: "Non — le fichier objet est produit par le compilateur (gcc -c)." },
+      { t: "Un fichier exécutable.", ok: true,  fb: "✓ Exact ! L'éditeur de liens combine les fichiers objets et les bibliothèques pour produire l'exécutable final." },
+      { t: "Un fichier source préprocessé.", ok: false, fb: "Non — le préprocesseur produit le fichier source étendu, avant la compilation." }
+    ]
+  },
+  {
+    q: "En OCaml, les chaînes de caractères (<code>string</code>) sont :",
+    opts: [
+      { t: "Mutables : on peut modifier un caractère après création.", ok: false, fb: "Non — depuis OCaml 4.06, les strings sont immuables. Il faut utiliser Bytes pour les buffers mutables." },
+      { t: "Immuables : une fois créées, elles ne peuvent pas être modifiées.", ok: true,  fb: "✓ Correct ! L'immuabilité est un principe central du style fonctionnel d'OCaml." },
+      { t: "Des tableaux de caractères avec sentinelle nulle, comme en C.", ok: false, fb: "Non — c'est la représentation en C. En OCaml, les strings ont une longueur explicite et sont immuables." }
+    ]
+  },
+  {
+    q: "Quel paradigme utilise <strong>SQL</strong> selon le programme MP2I ?",
+    opts: [
+      { t: "Impératif structuré.", ok: false, fb: "Non — SQL n'est pas impératif ; on décrit ce qu'on veut, pas comment l'obtenir." },
+      { t: "Déclaratif fonctionnel.", ok: false, fb: "Non — SQL est déclaratif mais pas au sens fonctionnel (pas de fonctions d'ordre supérieur, pas de types algébriques)." },
+      { t: "Logique (déclaratif).", ok: true,  fb: "✓ Exact ! SQL décrit des faits et des contraintes ; le moteur déduit les réponses. Le programme MP2I le mentionne comme exemple de paradigme logique." }
+    ]
+  },
+  {
+    q: "Laquelle de ces récurrences a une solution en <strong>O(n log n)</strong> ?",
+    opts: [
+      { t: "T(n) = T(n-1) + O(1)", ok: false, fb: "Non — cette récurrence donne T(n) = O(n) (progression arithmétique)." },
+      { t: "T(n) = 2·T(n/2) + O(n)", ok: true,  fb: "✓ Correct ! Par le Master Theorem (cas 2) : a=2, b=2, f(n)=O(n) ⟹ T(n) = O(n log n). C'est la récurrence du tri fusion." },
+      { t: "T(n) = T(n/2) + O(1)", ok: false, fb: "Non — cette récurrence donne T(n) = O(log n) (recherche dichotomique)." }
+    ]
+  },
+  {
+    q: "En C, l'expression <code>t + 1</code> où <code>t</code> est un tableau est équivalente à :",
+    opts: [
+      { t: "L'adresse mémoire de t plus 1 octet.", ok: false, fb: "Non — l'arithmétique des pointeurs s'effectue en unités du type pointé. Pour int t[], t+1 avance de sizeof(int) octets." },
+      { t: "Un pointeur vers t[1] (t plus sizeof du type pointé).", ok: true,  fb: "✓ Exact ! En C, l'arithmétique de pointeur avance de sizeof(type_pointé) à chaque unité." },
+      { t: "La valeur t[0] + 1.", ok: false, fb: "Non — t+1 est une opération sur l'adresse, pas sur la valeur." }
+    ]
+  },
+  {
+    q: "Un <strong>invariant de boucle</strong> doit vérifier trois conditions. Laquelle n'en fait PAS partie ?",
+    opts: [
+      { t: "Il est vrai avant le premier tour de boucle (initialisation).", ok: false, fb: "Si — l'initialisation est bien une des trois conditions." },
+      { t: "Il doit être vrai après chaque itération (conservation).", ok: false, fb: "Si — la conservation est une des trois conditions." },
+      { t: "Il décroît strictement à chaque itération.", ok: true,  fb: "✓ Correct ! Décroître strictement est la propriété du VARIANT (terminaison), pas de l'invariant. L'invariant est préservé, pas décroissant." }
+    ]
+  },
+  {
+    q: "Quelle est la complexité <strong>temporelle</strong> du tri fusion dans le pire cas ?",
+    opts: [
+      { t: "O(n²)", ok: false, fb: "Non — O(n²) correspond aux tris naïfs (insertion, sélection, bulles)." },
+      { t: "O(n log n)", ok: true,  fb: "✓ Exact ! Le tri fusion divise toujours en deux et fusionne en O(n) : T(n) = 2T(n/2) + O(n) ⟹ O(n log n)." },
+      { t: "O(n)", ok: false, fb: "Non — O(n) serait optimal mais impossible pour un tri par comparaisons selon la borne inférieure." }
+    ]
+  },
+  {
+    q: "En OCaml, <code>let f x y = x + y</code> est une fonction :",
+    opts: [
+      { t: "À deux paramètres obligatoires, de type <code>int -> int -> int</code>.", ok: true,  fb: "✓ Correct ! En OCaml toutes les fonctions sont curryfiées : f prend x et renvoie une fonction qui prend y." },
+      { t: "Qui doit être appelée avec un tuple <code>f (x, y)</code>.", ok: false, fb: "Non — cela serait la syntaxe pour <code>let f (x, y) = x + y</code> (déconstruction de tuple)." },
+      { t: "Impure car elle modifie une variable globale.", ok: false, fb: "Non — cette fonction est pure ; elle ne modifie aucun état externe." }
+    ]
+  },
+  {
+    q: "Combien de bits occupe un <code>double</code> en C (norme IEEE 754) ?",
+    opts: [
+      { t: "32 bits", ok: false, fb: "Non — 32 bits correspond à un <code>float</code> (simple précision)." },
+      { t: "64 bits", ok: true,  fb: "✓ Exact ! Un double est sur 64 bits : 1 bit signe, 11 bits exposant, 52 bits mantisse." },
+      { t: "128 bits", ok: false, fb: "Non — 128 bits existe (<code>long double</code> sur certaines plateformes) mais ce n'est pas le double standard." }
+    ]
+  },
+  {
+    q: "Dans quelle structure de données la complexité de la recherche est-elle <strong>O(1)</strong> en moyenne ?",
+    opts: [
+      { t: "Tableau trié", ok: false, fb: "Non — dans un tableau trié, la recherche par dichotomie est O(log n)." },
+      { t: "Table de hachage (hashtable)", ok: true,  fb: "✓ Exact ! En moyenne (et avec une bonne fonction de hachage), la recherche dans une hashtable est O(1) amorti." },
+      { t: "Arbre binaire de recherche non équilibré", ok: false, fb: "Non — dans le pire cas (arbre dégénéré), la recherche est O(n)." }
+    ]
+  }
+];
+
+let activeQuiz = [];
+let quizAnswered = 0;
+let quizScore = 0;
+const QUIZ_SIZE = 10;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateQuiz() {
+  // Pick QUIZ_SIZE questions randomly
+  activeQuiz = shuffle(ALL_QUESTIONS).slice(0, QUIZ_SIZE);
+  quizAnswered = 0;
+  quizScore = 0;
+
+  document.getElementById('scorePanel').style.display = 'none';
+  document.getElementById('quizMeta').textContent = `${QUIZ_SIZE} questions — tirage aléatoire (${ALL_QUESTIONS.length} disponibles)`;
+
+  const area = document.getElementById('quizArea');
+  area.innerHTML = '';
+
+  activeQuiz.forEach((q, idx) => {
+    const shuffledOpts = shuffle(q.opts);
+    const qid = `dq${idx}`;
+
+    const opts = shuffledOpts.map((opt, oi) => `
+      <div class="quiz-option" data-ok="${opt.ok}" data-fb="${escHtmlAttr(opt.fb)}" onclick="answerDyn('${qid}', this)">
+        <div class="quiz-indicator"></div>
+        ${opt.t}
+      </div>`).join('');
+
+    area.innerHTML += `
+      <div class="quiz-container" id="${qid}-wrap">
+        <div class="quiz-title">Question ${idx + 1} / ${QUIZ_SIZE}</div>
+        <div class="quiz-question">${q.q}</div>
+        <div class="quiz-options" id="${qid}">${opts}</div>
+        <div class="quiz-feedback" id="${qid}-fb"></div>
+      </div>`;
+  });
+
+  timerReset();
+  timerStart();
+}
+
+function answerDyn(qid, optEl) {
+  const container = document.getElementById(qid);
+  if (container.dataset.answered) return;
+  container.dataset.answered = '1';
+
+  const isCorrect = optEl.dataset.ok === 'true';
+  const feedback  = optEl.dataset.fb;
+
+  const opts = container.querySelectorAll('.quiz-option');
+  opts.forEach(o => { o.classList.add('answered'); o.onclick = null; });
+  optEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  optEl.querySelector('.quiz-indicator').textContent = isCorrect ? '✓' : '✗';
+  if (!isCorrect) {
+    // show correct
+    opts.forEach(o => { if (o !== optEl && o.dataset.ok === 'true') o.classList.add('correct'); else if (o !== optEl) o.style.opacity = '.4'; });
+  }
+
+  const fb = document.getElementById(`${qid}-fb`);
+  fb.textContent = feedback;
+  fb.classList.add('visible');
+  fb.style.color = isCorrect ? 'var(--accent)' : '#f87171';
+
+  if (isCorrect) quizScore++;
+  quizAnswered++;
+
+  if (quizAnswered === QUIZ_SIZE) showScore();
+}
+
+function showScore() {
+  timerPause();
+  const pct = Math.round((quizScore / QUIZ_SIZE) * 100);
+  const digits = document.getElementById('timerDigits');
+  document.getElementById('scoreValue').textContent = `${quizScore} / ${QUIZ_SIZE}  (${pct}%)`;
+  document.getElementById('scoreTime').textContent = `Temps : ${digits.textContent}`;
+  document.getElementById('scorePanel').style.display = 'block';
+  document.getElementById('scorePanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function escHtmlAttr(s) {
+  return s.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ─── Timer ────────────────────────────────────────────────────────────────────
+let timerSeconds = 0;
+let timerInterval = null;
+let timerRunning = false;
+let timerVisible = true;
+
+function timerStart() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+  document.getElementById('btnPause').textContent = '⏸ Pause';
+  document.getElementById('btnPause').classList.remove('paused');
+}
+
+function timerPause() {
+  if (!timerRunning) return;
+  clearInterval(timerInterval);
+  timerRunning = false;
+}
+
+function timerToggle() {
+  if (timerRunning) {
+    timerPause();
+    document.getElementById('btnPause').textContent = '▶ Reprendre';
+    document.getElementById('btnPause').classList.add('paused');
+  } else {
+    timerStart();
+  }
+}
+
+function timerReset() {
+  timerPause();
+  timerSeconds = 0;
+  updateTimerDisplay();
+  document.getElementById('btnPause').textContent = '⏸ Pause';
+  document.getElementById('btnPause').classList.remove('paused');
+}
+
+function timerToggleVisible() {
+  timerVisible = !timerVisible;
+  const d = document.getElementById('timerDigits');
+  d.classList.toggle('hidden-timer', !timerVisible);
+  document.getElementById('btnVisibility').textContent = timerVisible ? '👁 Masquer' : '👁 Afficher';
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const s = (timerSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('timerDigits').textContent = `${m}:${s}`;
+}
+
+// ─── QR Code generator (pure JS Reed–Solomon / matrix) ─────────────────────
+// Minimal QR library embedded (mode byte, ECC L, versions 1-10)
+(function(){
+// Tiny QR encoder adapted from nayuki's QR code generator (MIT)
+function QRCode(text, canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+
+  try {
+    const mat = makeQRMatrix(text);
+    const n = mat.length;
+    const cellSize = Math.floor(size / (n + 4));
+    const offsetX = Math.floor((size - n * cellSize) / 2);
+    const offsetY = Math.floor((size - n * cellSize) / 2);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (mat[r][c]) {
+          ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+  } catch(e) {
+    // fallback: draw placeholder
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,size,size);
+    ctx.fillStyle = '#888';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('QR', size/2, size/2);
+  }
+}
+
+/* ─── Full QR matrix builder (byte mode, ECC L) ─── */
+function makeQRMatrix(text) {
+  const data = utf8Bytes(text);
+  // Pick version
+  const cap = [0,17,32,53,78,106,134,154,192,230,271,321,367,425,458,520,586,644,718,792,858];
+  let ver = 1;
+  while (ver < cap.length && cap[ver] < data.length + 4) ver++;
+  if (ver >= cap.length) ver = cap.length - 1;
+
+  const bits = encodeData(data, ver);
+  const codewords = bitsToCodewords(bits, ver);
+  const ecCW = addECC(codewords, ver);
+
+  const sz = ver * 4 + 17;
+  const mat = Array.from({length:sz}, () => new Array(sz).fill(null));
+  const mask = Array.from({length:sz}, () => new Array(sz).fill(false));
+
+  placeFinderPatterns(mat, mask);
+  placeTimingPatterns(mat, mask);
+  if (ver >= 2) placeAlignmentPatterns(mat, mask, ver);
+  placeFormatPlaceholder(mat, mask);
+  if (ver >= 7) placeVersionPlaceholder(mat, mask);
+
+  placeData(mat, mask, ecCW);
+
+  // Pick best mask pattern
+  let bestMask = 0, bestPenalty = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const candidate = applyMaskPattern(mat, mask, m);
+    writeFormatInfo(candidate, m);
+    const p = penalty(candidate);
+    if (p < bestPenalty) { bestPenalty = p; bestMask = m; }
+  }
+  const final = applyMaskPattern(mat, mask, bestMask);
+  writeFormatInfo(final, bestMask);
+  return final;
+}
+
+function utf8Bytes(s) {
+  const bytes = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x80) bytes.push(c);
+    else if (c < 0x800) { bytes.push(0xC0|(c>>6)); bytes.push(0x80|(c&0x3F)); }
+    else { bytes.push(0xE0|(c>>12)); bytes.push(0x80|((c>>6)&0x3F)); bytes.push(0x80|(c&0x3F)); }
+  }
+  return bytes;
+}
+
+function encodeData(data, ver) {
+  const bits = [];
+  const push = (val, len) => { for (let i=len-1;i>=0;i--) bits.push((val>>i)&1); };
+  push(0b0100, 4); // byte mode
+  const cntBits = ver < 10 ? 8 : 16;
+  push(data.length, cntBits);
+  data.forEach(b => push(b, 8));
+  push(0, Math.min(4, Math.max(0, totalBitsForVersion(ver) - bits.length)));
+  while (bits.length % 8 !== 0) bits.push(0);
+  const pad = [0xEC, 0x11];
+  let pi = 0;
+  while (bits.length < totalBitsForVersion(ver)) { push(pad[pi%2], 8); pi++; }
+  return bits;
+}
+
+// Data codewords capacity table (ECC L)
+const DCAP = [0,19,34,55,80,108,136,156,194,232,274,324,370,428,461,523,589,647,721,795,861];
+function totalBitsForVersion(v) { return DCAP[v]*8; }
+
+function bitsToCodewords(bits, ver) {
+  const cw = [];
+  for (let i=0;i<bits.length;i+=8) {
+    let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j];
+    cw.push(b);
+  }
+  return cw;
+}
+
+// ECC block parameters (ECC L only, versions 1-10)
+const ECC_PARAMS = [
+  null,
+  [1,7,19],[1,10,34],[1,15,55],[1,20,80],[1,26,108],
+  [2,18,68],[2,20,78],[2,24,97],[2,30,116],[2,18,68] // simplified
+];
+
+function addECC(data, ver) {
+  const p = ECC_PARAMS[Math.min(ver, ECC_PARAMS.length-1)];
+  if (!p) return data;
+  const [blocks, ecPerBlock] = [p[0], p[1]];
+  const blockSize = Math.floor(data.length / blocks);
+  const allBlocks = [];
+  for (let b=0;b<blocks;b++) {
+    const d = data.slice(b*blockSize, (b+1)*blockSize);
+    allBlocks.push(d.concat(reedSolomon(d, ecPerBlock)));
+  }
+  // interleave
+  const maxLen = Math.max(...allBlocks.map(b=>b.length));
+  const result = [];
+  for (let i=0;i<maxLen;i++) allBlocks.forEach(b=>{ if(i<b.length) result.push(b[i]); });
+  return result;
+}
+
+function reedSolomon(data, nec) {
+  const gen = rsGenerator(nec);
+  let msg = [...data, ...new Array(nec).fill(0)];
+  for (let i=0;i<data.length;i++) {
+    const c = msg[i];
+    if (c!==0) gen.forEach((g,j)=>{ msg[i+j] ^= gfMul(g,c); });
+  }
+  return msg.slice(data.length);
+}
+
+const GF_EXP = new Array(512); const GF_LOG = new Array(256);
+(()=>{ let x=1; for(let i=0;i<255;i++){ GF_EXP[i]=x; GF_LOG[x]=i; x<<=1; if(x>=256) x^=0x11D; } for(let i=255;i<512;i++) GF_EXP[i]=GF_EXP[i-255]; })();
+function gfMul(a,b){ if(a===0||b===0) return 0; return GF_EXP[GF_LOG[a]+GF_LOG[b]]; }
+function rsGenerator(n){ let g=[1]; for(let i=0;i<n;i++){ const t=g.map(x=>gfMul(x,GF_EXP[i])); g=[...g,0]; for(let j=1;j<g.length;j++) g[j]^=(t[j-1]||0); } return g; }
+
+function placeFinderPatterns(mat, mask) {
+  const place = (r, c) => {
+    for (let dr=-1;dr<=7;dr++) for(let dc=-1;dc<=7;dc++) {
+      if(r+dr<0||r+dr>=mat.length||c+dc<0||c+dc>=mat.length) continue;
+      const inFinder = dr>=0&&dr<=6&&dc>=0&&dc<=6;
+      const onBorder = dr===0||dr===6||dc===0||dc===6;
+      const inInner  = dr>=2&&dr<=4&&dc>=2&&dc<=4;
+      mat[r+dr][c+dc] = inFinder && (onBorder||inInner) ? 1 : 0;
+      mask[r+dr][c+dc] = true;
+    }
+  };
+  place(0,0); place(0,mat.length-7); place(mat.length-7,0);
+}
+
+function placeTimingPatterns(mat, mask) {
+  for(let i=8;i<mat.length-8;i++) {
+    mat[6][i]=mat[i][6]= i%2===0?1:0;
+    mask[6][i]=mask[i][6]=true;
+  }
+}
+
+const ALIGN_POS = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+function placeAlignmentPatterns(mat, mask, ver) {
+  const pos = ALIGN_POS[Math.min(ver, ALIGN_POS.length-1)] || [];
+  for(const r of pos) for(const c of pos) {
+    if(mask[r][c]) continue;
+    for(let dr=-2;dr<=2;dr++) for(let dc=-2;dc<=2;dc++) {
+      const onBorder=Math.abs(dr)===2||Math.abs(dc)===2;
+      const center=dr===0&&dc===0;
+      mat[r+dr][c+dc]=onBorder||center?1:0;
+      mask[r+dr][c+dc]=true;
+    }
+  }
+}
+
+function placeFormatPlaceholder(mat, mask) {
+  const sz = mat.length;
+  for(let i=0;i<9;i++) { if(!mask[8][i]){mat[8][i]=0;mask[8][i]=true;} if(!mask[i][8]){mat[i][8]=0;mask[i][8]=true;} }
+  for(let i=0;i<8;i++) { if(!mask[8][sz-1-i]){mat[8][sz-1-i]=0;mask[8][sz-1-i]=true;} if(!mask[sz-1-i][8]){mat[sz-1-i][8]=0;mask[sz-1-i][8]=true;} }
+  mat[sz-8][8]=1; mask[sz-8][8]=true;
+}
+function placeVersionPlaceholder(mat, mask) {}
+
+function placeData(mat, mask, cw) {
+  const sz = mat.length;
+  let bits = [];
+  cw.forEach(c => { for(let i=7;i>=0;i--) bits.push((c>>i)&1); });
+  let bi=0;
+  for(let right=sz-1;right>=1;right-=2) {
+    if(right===6) right=5;
+    for(let vert=0;vert<sz;vert++) {
+      const row = (Math.floor((sz-1-right)/2)%2===0) ? vert : sz-1-vert;
+      for(let l=0;l<2;l++) {
+        const col = right-l;
+        if(!mask[row][col] && bi<bits.length) { mat[row][col]=bits[bi++]; }
+      }
+    }
+  }
+}
+
+function applyMaskPattern(mat, reserved, pattern) {
+  const sz = mat.length;
+  const result = mat.map(r=>[...r]);
+  const fn = [
+    (r,c)=>(r+c)%2===0,
+    (r,c)=>r%2===0,
+    (r,c)=>c%3===0,
+    (r,c)=>(r+c)%3===0,
+    (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,
+    (r,c)=>(r*c)%2+(r*c)%3===0,
+    (r,c)=>((r*c)%2+(r*c)%3)%2===0,
+    (r,c)=>((r+c)%2+(r*c)%3)%2===0
+  ][pattern];
+  for(let r=0;r<sz;r++) for(let c=0;c<sz;c++) if(!reserved[r][c] && fn(r,c)) result[r][c]^=1;
+  return result;
+}
+
+const FORMAT_INFO = [
+  0x77C4,0x72F3,0x7DAA,0x789D,0x662F,0x6318,0x6C41,0x6976,
+  0x5412,0x5125,0x5E7C,0x5B4B,0x45F9,0x40CE,0x4F97,0x4AA0
+];
+function writeFormatInfo(mat, maskPat) {
+  const sz = mat.length;
+  const fi = FORMAT_INFO[maskPat]; // ECC L
+  const bits = [];
+  for(let i=14;i>=0;i--) bits.push((fi>>i)&1);
+  const h=[0,1,2,3,4,5,7,8,8,8,8,8,8,8];
+  const v=[8,8,8,8,8,8,8,8,7,5,4,3,2,1,0];
+  for(let i=0;i<15;i++) { mat[h[i]][8]=bits[i]; mat[8][v[i]]=bits[14-i]; }
+  mat[sz-8][8]=1;
+}
+
+function penalty(mat) {
+  const sz=mat.length; let p=0;
+  // Rule 1 & 2 simplified
+  for(let r=0;r<sz;r++){let run=1;for(let c=1;c<sz;c++){if(mat[r][c]===mat[r][c-1])run++;else{if(run>=5)p+=run-2;run=1;}}if(run>=5)p+=run-2;}
+  for(let c=0;c<sz;c++){let run=1;for(let r=1;r<sz;r++){if(mat[r][c]===mat[r-1][c])run++;else{if(run>=5)p+=run-2;run=1;}}if(run>=5)p+=run-2;}
+  // Rule 2
+  for(let r=0;r<sz-1;r++)for(let c=0;c<sz-1;c++)if(mat[r][c]===mat[r][c+1]&&mat[r][c]===mat[r+1][c]&&mat[r][c]===mat[r+1][c+1])p+=3;
+  return p;
+}
+
+window.QRCode = QRCode;
+})();
+
+// Generate QR codes on load
+const QR_URLS = [
+  'https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform',
+  'https://calendly.com/didaskalosmanthanon/30min?month=2026-03',
+  'https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min?month=2026-03',
+  'https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min?month=2026-03'
+];
+
+function initQRCodes() {
+  QR_URLS.forEach((url, i) => { try { QRCode(url, `qr${i}`); } catch(e) {} });
+}
+
+// ─── Auto-expand first section ───────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    toggleCard('card1');
+    generateQuiz();
+    initQRCodes();
+  }, 200);
+});
+
+// ─── Tab key in textareas ─────────────────────────────────────────────────────
+document.querySelectorAll('textarea.code-editor').forEach(ta => {
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
+      ta.selectionStart = ta.selectionEnd = s + 2;
+    }
+  });
+});
+</script>
+</body>
+</html>
