@@ -1345,30 +1345,31 @@ let () =
           <div class="contact-icon">📋</div>
           <div class="contact-title">Formulaire de retour</div>
           <div class="contact-desc">Donnez votre avis sur le cours, signalez une erreur ou posez une question.</div>
-          <canvas class="qr-canvas" id="qr0" width="160" height="160"></canvas>
+          <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Google Forms" width="160" height="160" loading="lazy">
           <a class="contact-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">Google Forms ↗</a>
         </div>
         <div class="contact-card">
           <div class="contact-icon">🎓</div>
           <div class="contact-title">Élèves — 30 min</div>
           <div class="contact-desc">Réservez un créneau individuel de 30 minutes pour un point pédagogique.</div>
-          <canvas class="qr-canvas" id="qr1" width="160" height="160"></canvas>
-          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/30min?month=2026-03" target="_blank">Calendly ↗</a>
+          <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2F30min" alt="QR Calendly élèves" width="160" height="160" loading="lazy">
+          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank">Calendly ↗</a>
         </div>
         <div class="contact-card">
           <div class="contact-icon">🏫</div>
           <div class="contact-title">Professeurs — 45 min</div>
           <div class="contact-desc">Appel professionnel : formation, collaboration ou partenariat pédagogique.</div>
-          <canvas class="qr-canvas" id="qr2" width="160" height="160"></canvas>
-          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min?month=2026-03" target="_blank">Calendly ↗</a>
+          <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fappel-pro-formation-ou-collaboration-45-min" alt="QR Calendly profs" width="160" height="160" loading="lazy">
+          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank">Calendly ↗</a>
         </div>
         <div class="contact-card">
           <div class="contact-icon">👨‍👩‍👧</div>
           <div class="contact-title">Parents — 15 min</div>
           <div class="contact-desc">Présentation de l'outil et point sur le suivi de votre enfant.</div>
-          <canvas class="qr-canvas" id="qr3" width="160" height="160"></canvas>
-          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min?month=2026-03" target="_blank">Calendly ↗</a>
+          <img class="qr-canvas" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Calendly parents" width="160" height="160" loading="lazy">
+          <a class="contact-link" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">Calendly ↗</a>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -1782,286 +1783,13 @@ function updateTimerDisplay() {
   document.getElementById('timerDigits').textContent = `${m}:${s}`;
 }
 
-// ─── QR Code generator (pure JS Reed–Solomon / matrix) ─────────────────────
-// Minimal QR library embedded (mode byte, ECC L, versions 1-10)
-(function(){
-// Tiny QR encoder adapted from nayuki's QR code generator (MIT)
-function QRCode(text, canvasId) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const size = canvas.width;
-
-  try {
-    const mat = makeQRMatrix(text);
-    const n = mat.length;
-    const cellSize = Math.floor(size / (n + 4));
-    const offsetX = Math.floor((size - n * cellSize) / 2);
-    const offsetY = Math.floor((size - n * cellSize) / 2);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#000000';
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
-        if (mat[r][c]) {
-          ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-  } catch(e) {
-    // fallback: draw placeholder
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0,0,size,size);
-    ctx.fillStyle = '#888';
-    ctx.font = '10px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('QR', size/2, size/2);
-  }
-}
-
-/* ─── Full QR matrix builder (byte mode, ECC L) ─── */
-function makeQRMatrix(text) {
-  const data = utf8Bytes(text);
-  // Pick version
-  const cap = [0,17,32,53,78,106,134,154,192,230,271,321,367,425,458,520,586,644,718,792,858];
-  let ver = 1;
-  while (ver < cap.length && cap[ver] < data.length + 4) ver++;
-  if (ver >= cap.length) ver = cap.length - 1;
-
-  const bits = encodeData(data, ver);
-  const codewords = bitsToCodewords(bits, ver);
-  const ecCW = addECC(codewords, ver);
-
-  const sz = ver * 4 + 17;
-  const mat = Array.from({length:sz}, () => new Array(sz).fill(null));
-  const mask = Array.from({length:sz}, () => new Array(sz).fill(false));
-
-  placeFinderPatterns(mat, mask);
-  placeTimingPatterns(mat, mask);
-  if (ver >= 2) placeAlignmentPatterns(mat, mask, ver);
-  placeFormatPlaceholder(mat, mask);
-  if (ver >= 7) placeVersionPlaceholder(mat, mask);
-
-  placeData(mat, mask, ecCW);
-
-  // Pick best mask pattern
-  let bestMask = 0, bestPenalty = Infinity;
-  for (let m = 0; m < 8; m++) {
-    const candidate = applyMaskPattern(mat, mask, m);
-    writeFormatInfo(candidate, m);
-    const p = penalty(candidate);
-    if (p < bestPenalty) { bestPenalty = p; bestMask = m; }
-  }
-  const final = applyMaskPattern(mat, mask, bestMask);
-  writeFormatInfo(final, bestMask);
-  return final;
-}
-
-function utf8Bytes(s) {
-  const bytes = [];
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    if (c < 0x80) bytes.push(c);
-    else if (c < 0x800) { bytes.push(0xC0|(c>>6)); bytes.push(0x80|(c&0x3F)); }
-    else { bytes.push(0xE0|(c>>12)); bytes.push(0x80|((c>>6)&0x3F)); bytes.push(0x80|(c&0x3F)); }
-  }
-  return bytes;
-}
-
-function encodeData(data, ver) {
-  const bits = [];
-  const push = (val, len) => { for (let i=len-1;i>=0;i--) bits.push((val>>i)&1); };
-  push(0b0100, 4); // byte mode
-  const cntBits = ver < 10 ? 8 : 16;
-  push(data.length, cntBits);
-  data.forEach(b => push(b, 8));
-  push(0, Math.min(4, Math.max(0, totalBitsForVersion(ver) - bits.length)));
-  while (bits.length % 8 !== 0) bits.push(0);
-  const pad = [0xEC, 0x11];
-  let pi = 0;
-  while (bits.length < totalBitsForVersion(ver)) { push(pad[pi%2], 8); pi++; }
-  return bits;
-}
-
-// Data codewords capacity table (ECC L)
-const DCAP = [0,19,34,55,80,108,136,156,194,232,274,324,370,428,461,523,589,647,721,795,861];
-function totalBitsForVersion(v) { return DCAP[v]*8; }
-
-function bitsToCodewords(bits, ver) {
-  const cw = [];
-  for (let i=0;i<bits.length;i+=8) {
-    let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j];
-    cw.push(b);
-  }
-  return cw;
-}
-
-// ECC block parameters (ECC L only, versions 1-10)
-const ECC_PARAMS = [
-  null,
-  [1,7,19],[1,10,34],[1,15,55],[1,20,80],[1,26,108],
-  [2,18,68],[2,20,78],[2,24,97],[2,30,116],[2,18,68] // simplified
-];
-
-function addECC(data, ver) {
-  const p = ECC_PARAMS[Math.min(ver, ECC_PARAMS.length-1)];
-  if (!p) return data;
-  const [blocks, ecPerBlock] = [p[0], p[1]];
-  const blockSize = Math.floor(data.length / blocks);
-  const allBlocks = [];
-  for (let b=0;b<blocks;b++) {
-    const d = data.slice(b*blockSize, (b+1)*blockSize);
-    allBlocks.push(d.concat(reedSolomon(d, ecPerBlock)));
-  }
-  // interleave
-  const maxLen = Math.max(...allBlocks.map(b=>b.length));
-  const result = [];
-  for (let i=0;i<maxLen;i++) allBlocks.forEach(b=>{ if(i<b.length) result.push(b[i]); });
-  return result;
-}
-
-function reedSolomon(data, nec) {
-  const gen = rsGenerator(nec);
-  let msg = [...data, ...new Array(nec).fill(0)];
-  for (let i=0;i<data.length;i++) {
-    const c = msg[i];
-    if (c!==0) gen.forEach((g,j)=>{ msg[i+j] ^= gfMul(g,c); });
-  }
-  return msg.slice(data.length);
-}
-
-const GF_EXP = new Array(512); const GF_LOG = new Array(256);
-(()=>{ let x=1; for(let i=0;i<255;i++){ GF_EXP[i]=x; GF_LOG[x]=i; x<<=1; if(x>=256) x^=0x11D; } for(let i=255;i<512;i++) GF_EXP[i]=GF_EXP[i-255]; })();
-function gfMul(a,b){ if(a===0||b===0) return 0; return GF_EXP[GF_LOG[a]+GF_LOG[b]]; }
-function rsGenerator(n){ let g=[1]; for(let i=0;i<n;i++){ const t=g.map(x=>gfMul(x,GF_EXP[i])); g=[...g,0]; for(let j=1;j<g.length;j++) g[j]^=(t[j-1]||0); } return g; }
-
-function placeFinderPatterns(mat, mask) {
-  const place = (r, c) => {
-    for (let dr=-1;dr<=7;dr++) for(let dc=-1;dc<=7;dc++) {
-      if(r+dr<0||r+dr>=mat.length||c+dc<0||c+dc>=mat.length) continue;
-      const inFinder = dr>=0&&dr<=6&&dc>=0&&dc<=6;
-      const onBorder = dr===0||dr===6||dc===0||dc===6;
-      const inInner  = dr>=2&&dr<=4&&dc>=2&&dc<=4;
-      mat[r+dr][c+dc] = inFinder && (onBorder||inInner) ? 1 : 0;
-      mask[r+dr][c+dc] = true;
-    }
-  };
-  place(0,0); place(0,mat.length-7); place(mat.length-7,0);
-}
-
-function placeTimingPatterns(mat, mask) {
-  for(let i=8;i<mat.length-8;i++) {
-    mat[6][i]=mat[i][6]= i%2===0?1:0;
-    mask[6][i]=mask[i][6]=true;
-  }
-}
-
-const ALIGN_POS = [null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
-function placeAlignmentPatterns(mat, mask, ver) {
-  const pos = ALIGN_POS[Math.min(ver, ALIGN_POS.length-1)] || [];
-  for(const r of pos) for(const c of pos) {
-    if(mask[r][c]) continue;
-    for(let dr=-2;dr<=2;dr++) for(let dc=-2;dc<=2;dc++) {
-      const onBorder=Math.abs(dr)===2||Math.abs(dc)===2;
-      const center=dr===0&&dc===0;
-      mat[r+dr][c+dc]=onBorder||center?1:0;
-      mask[r+dr][c+dc]=true;
-    }
-  }
-}
-
-function placeFormatPlaceholder(mat, mask) {
-  const sz = mat.length;
-  for(let i=0;i<9;i++) { if(!mask[8][i]){mat[8][i]=0;mask[8][i]=true;} if(!mask[i][8]){mat[i][8]=0;mask[i][8]=true;} }
-  for(let i=0;i<8;i++) { if(!mask[8][sz-1-i]){mat[8][sz-1-i]=0;mask[8][sz-1-i]=true;} if(!mask[sz-1-i][8]){mat[sz-1-i][8]=0;mask[sz-1-i][8]=true;} }
-  mat[sz-8][8]=1; mask[sz-8][8]=true;
-}
-function placeVersionPlaceholder(mat, mask) {}
-
-function placeData(mat, mask, cw) {
-  const sz = mat.length;
-  let bits = [];
-  cw.forEach(c => { for(let i=7;i>=0;i--) bits.push((c>>i)&1); });
-  let bi=0;
-  for(let right=sz-1;right>=1;right-=2) {
-    if(right===6) right=5;
-    for(let vert=0;vert<sz;vert++) {
-      const row = (Math.floor((sz-1-right)/2)%2===0) ? vert : sz-1-vert;
-      for(let l=0;l<2;l++) {
-        const col = right-l;
-        if(!mask[row][col] && bi<bits.length) { mat[row][col]=bits[bi++]; }
-      }
-    }
-  }
-}
-
-function applyMaskPattern(mat, reserved, pattern) {
-  const sz = mat.length;
-  const result = mat.map(r=>[...r]);
-  const fn = [
-    (r,c)=>(r+c)%2===0,
-    (r,c)=>r%2===0,
-    (r,c)=>c%3===0,
-    (r,c)=>(r+c)%3===0,
-    (r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,
-    (r,c)=>(r*c)%2+(r*c)%3===0,
-    (r,c)=>((r*c)%2+(r*c)%3)%2===0,
-    (r,c)=>((r+c)%2+(r*c)%3)%2===0
-  ][pattern];
-  for(let r=0;r<sz;r++) for(let c=0;c<sz;c++) if(!reserved[r][c] && fn(r,c)) result[r][c]^=1;
-  return result;
-}
-
-const FORMAT_INFO = [
-  0x77C4,0x72F3,0x7DAA,0x789D,0x662F,0x6318,0x6C41,0x6976,
-  0x5412,0x5125,0x5E7C,0x5B4B,0x45F9,0x40CE,0x4F97,0x4AA0
-];
-function writeFormatInfo(mat, maskPat) {
-  const sz = mat.length;
-  const fi = FORMAT_INFO[maskPat]; // ECC L
-  const bits = [];
-  for(let i=14;i>=0;i--) bits.push((fi>>i)&1);
-  const h=[0,1,2,3,4,5,7,8,8,8,8,8,8,8];
-  const v=[8,8,8,8,8,8,8,8,7,5,4,3,2,1,0];
-  for(let i=0;i<15;i++) { mat[h[i]][8]=bits[i]; mat[8][v[i]]=bits[14-i]; }
-  mat[sz-8][8]=1;
-}
-
-function penalty(mat) {
-  const sz=mat.length; let p=0;
-  // Rule 1 & 2 simplified
-  for(let r=0;r<sz;r++){let run=1;for(let c=1;c<sz;c++){if(mat[r][c]===mat[r][c-1])run++;else{if(run>=5)p+=run-2;run=1;}}if(run>=5)p+=run-2;}
-  for(let c=0;c<sz;c++){let run=1;for(let r=1;r<sz;r++){if(mat[r][c]===mat[r-1][c])run++;else{if(run>=5)p+=run-2;run=1;}}if(run>=5)p+=run-2;}
-  // Rule 2
-  for(let r=0;r<sz-1;r++)for(let c=0;c<sz-1;c++)if(mat[r][c]===mat[r][c+1]&&mat[r][c]===mat[r+1][c]&&mat[r][c]===mat[r+1][c+1])p+=3;
-  return p;
-}
-
-window.QRCode = QRCode;
-})();
-
-// Generate QR codes on load
-const QR_URLS = [
-  'https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform',
-  'https://calendly.com/didaskalosmanthanon/30min?month=2026-03',
-  'https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min?month=2026-03',
-  'https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min?month=2026-03'
-];
-
-function initQRCodes() {
-  QR_URLS.forEach((url, i) => { try { QRCode(url, `qr${i}`); } catch(e) {} });
-}
-
 // ─── Auto-expand first section ───────────────────────────────────────────────
 window.addEventListener('load', () => {
   setTimeout(() => {
     toggleCard('card1');
     generateQuiz();
-    initQRCodes();
   }, 200);
 });
-
 // ─── Tab key in textareas ─────────────────────────────────────────────────────
 document.querySelectorAll('textarea.code-editor').forEach(ta => {
   ta.addEventListener('keydown', e => {
